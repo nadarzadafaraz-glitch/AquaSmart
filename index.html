@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaSmart | نسخه نهایی</title>
+<style>
+  :root {
+    --bg-deep: #0a1628; --glass: rgba(255, 255, 255, 0.05); --glass-border: rgba(255, 255, 255, 0.1);
+    --text-main: #e8f4f8; --text-muted: #7a9bb0; --glow-cyan: #00d4ff; --glow-green: #00ffa3;
+    --glow-red: #ff4757; --glow-yellow: #ffd93d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Tahoma, "Segoe UI", sans-serif; background: var(--bg-deep); color: var(--text-main); min-height: 100vh; overflow-x: hidden; position: relative; transition: background 0.4s; }
+  body::before, body::after { content: ""; position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.4; z-index: 0; pointer-events: none; transition: opacity 0.4s; }
+  body::before { width: 500px; height: 500px; background: var(--glow-cyan); top: -150px; right: -100px; }
+  body::after { width: 400px; height: 400px; background: var(--glow-green); bottom: -150px; left: -100px; }
+  
+  /* Light Mode */
+  body.light-mode { --bg-deep: #f0f4f8; --glass: rgba(255, 255, 255, 0.7); --glass-border: rgba(0, 0, 0, 0.1); --text-main: #103b52; --text-muted: #5a7d8e; }
+  body.light-mode::before, body.light-mode::after { opacity: 0.15; }
+
+  .topbar { position: relative; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--glass-border); backdrop-filter: blur(12px); background: rgba(10, 22, 40, 0.6); }
+  body.light-mode .topbar { background: rgba(255, 255, 255, 0.6); }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: bold; }
+  .brand .logo { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--glow-cyan), var(--glow-green)); display: grid; place-items: center; font-size: 20px; box-shadow: 0 0 20px rgba(0,212,255,0.5); }
+  .brand small { display: block; font-size: 10px; color: var(--text-muted); font-weight: normal; }
+  .top-actions { display: flex; align-items: center; gap: 15px; }
+  .clock { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .theme-toggle { background: transparent; border: 1px solid var(--glass-border); color: var(--text-main); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; display: grid; place-items: center; transition: all 0.3s; }
+  .theme-toggle:hover { transform: rotate(15deg); background: rgba(255,255,255,0.1); }
+
+  .tabs-menu { display: flex; justify-content: center; gap: 10px; margin: 20px auto; max-width: 900px; background: var(--glass); padding: 8px; border-radius: 15px; border: 1px solid var(--glass-border); flex-wrap: wrap; position: relative; z-index: 10; }
+  .tab-btn { background: transparent; border: 0; color: var(--text-muted); padding: 8px 16px; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 13px; transition: all 0.3s; }
+  .tab-btn:hover:not(.active) { color: var(--text-main); background: rgba(255,255,255,0.05); transform: translateY(-2px); }
+  .tab-btn.active { background: linear-gradient(135deg, var(--glow-cyan), var(--glow-green)); color: #000; font-weight: bold; box-shadow: 0 0 15px rgba(0,212,255,0.4); }
+  .tab-content { display: none; animation: fadeIn 0.4s ease-in-out; }
+  .tab-content.active { display: block; }
+
+  .container { position: relative; z-index: 10; max-width: 1100px; margin: 0 auto; padding: 0 16px 60px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card, .panel { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 18px; padding: 18px; backdrop-filter: blur(14px); transition: transform 0.3s, box-shadow 0.3s; }
+.card:hover, .panel:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.3); }
+  .card-title { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+  .card-value { font-size: 28px; font-weight: bold; background: linear-gradient(135deg, var(--glow-cyan), var(--glow-green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .card-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+  .panel { margin-bottom: 18px; }
+  .panel-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 14px; }
+  .panel-title small { color: var(--text-muted); font-size: 11px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+  .field label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 5px; }
+  .field input, .field select { width: 100%; padding: 10px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-main); font-family: inherit; font-size: 12px; outline: none; }
+  body.light-mode .field input, body.light-mode .field select { background: rgba(255,255,255,0.5); }
+  .field select option { background: var(--bg-deep); color: var(--text-main); }
+  
+  .btn { border: 0; background: var(--glow-green); color: #000; border-radius: 10px; padding: 12px 18px; font: inherit; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.3s; width: 100%; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,255,163,0.3); }
+
+  .usage-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 12px; display: none; }
+  .usage-table th, .usage-table td { text-align: right; padding: 12px 10px; border-bottom: 1px solid var(--glass-border); }
+  .usage-table th { color: var(--text-muted); background: rgba(255,255,255,0.02); }
+  .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 10px; }
+  .status-badge.good { background: rgba(0,255,163,0.15); color: var(--glow-green); }
+  .status-badge.bad { background: rgba(255,71,87,0.15); color: var(--glow-red); }
+
+  .province-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .province-item { background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); padding: 12px; border-radius: 12px; }
+  .province-item strong { font-size: 13px; display: block; margin-bottom: 5px; }
+  .province-item small { font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 8px; }
+  .province-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+  .province-bar i { display: block; height: 100%; border-radius: 10px; }
+  .risk-high { background: var(--glow-red); box-shadow: 0 0 10px rgba(255,71,87,0.5); }
+  .risk-mid { background: var(--glow-yellow); box-shadow: 0 0 10px rgba(255,217,61,0.5); }
+  .risk-low { background: var(--glow-green); box-shadow: 0 0 10px rgba(0,255,163,0.5); }
+
+  .alert { display: flex; gap: 12px; padding: 12px; border-bottom: 1px solid var(--glass-border); align-items: center; }
+  .alert:last-child { border-bottom: 0; }
+  .alert-icon { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 10px; background: rgba(255,255,255,0.1); }
+  .alert-info strong { font-size: 13px; }
+  .alert-info p { font-size: 11px; color: var(--text-muted); margin: 2px 0 0; }
+
+  .voice-panel { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .mic-btn { width: 60px; height: 60px; border-radius: 50%; border: 0; background: linear-gradient(135deg, var(--glow-cyan), var(--glow-green)); font-size: 26px; cursor: pointer; box-shadow: 0 0 30px rgba(0,212,255,0.5); transition: transform 0.2s; }
+.mic-btn.listening { animation: pulse 1.2s infinite; box-shadow: 0 0 50px rgba(255,71,87,0.8); }
+  .voice-text { flex: 1; min-width: 200px; font-size: 13px; color: var(--text-muted); line-height: 1.9; }
+
+  .footer { text-align: center; color: var(--text-muted); font-size: 10px; margin-top: 30px; }
+  .footer span { display: inline-block; margin-top: 8px; color: var(--glow-cyan); font-weight: bold; font-size: 11px; }
+
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 600px) { .card-value { font-size: 22px; } .topbar { padding: 14px 16px; } .form-grid { grid-template-columns: 1fr; } .mic-btn { width: 50px; height: 50px; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">💧</div>
+   <div>AquaSmart<small>سامانه هوشمند مدیریت آب</small></div>
+<button onclick="speakIntro()" style="background:var(--glass); border:1px solid var(--glass-border); color:var(--text-main); border-radius:50%; width:35px; height:35px; cursor:pointer; font-size:16px; margin-right:10px;" title="درباره سامانه بشنوید">🔊</button> 
+  </div>
+  <div class="top-actions">
+    <div class="clock" id="clock">---</div>
+    <button class="theme-toggle" id="themeBtn" title="تغییر حالت">🌙</button>
+  </div>
+</div>
+
+<div class="tabs-menu">
+  <button class="tab-btn active" data-target="page-dashboard">داشبورد</button>
+  <button class="tab-btn" data-target="page-provinces">وضعیت استان‌ها</button>
+  <button class="tab-btn" data-target="page-consumption">مصرف آب</button>
+  <button class="tab-btn" data-target="page-farm">کشاورزی هوشمند</button>
+  <button class="tab-btn" data-target="page-alerts">هشدارها</button>
+  <button class="tab-btn" data-target="page-voice">دستیار صوتی</button>
+</div>
+
+<div class="container">
+<!-- صفحه داشبورد -->
+<div id="page-dashboard" class="tab-content active">
+  <div class="cards">
+    <div class="card"><div class="card-title"><span>دمای هوا</span><span>🌡️</span></div><div class="card-value" id="temp">---</div><div class="card-note">تهران · زنده</div></div>
+    <div class="card"><div class="card-title"><span>رطوبت هوا</span><span>💧</span></div><div class="card-value" id="humidity">---</div><div class="card-note">تهران · زنده</div></div>
+    <div class="card"><div class="card-title"><span>رطوبت خاک</span><span>🌱</span></div><div class="card-value">۴۵٪</div><div class="card-note">داده نمونه</div></div>
+    <div class="card"><div class="card-title"><span>وضعیت سامانه</span><span>📡</span></div><div class="card-value" id="status" style="font-size:18px;">در حال اتصال...</div><div class="card-note">اتصال زنده</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title"><span>📊 پیش‌بینی مصرف آب</span><small>داده نمونه</small></div>
+    <canvas id="chart" style="width:100%; height:200px;"></canvas>
+  </div>
+</div>
+
+<!-- صفحه استان‌ها -->
+<div id="page-provinces" class="tab-content">
+  <div class="panel">
+    <div class="panel-title"><span>🗺️ وضعیت منابع آب استان‌ها</span><small>داده نمایشی</small></div>
+    <div class="province-grid" id="provinceList"></div>
+  </div>
+</div>
+<!-- صفحه مصرف آب -->
+<div id="page-consumption" class="tab-content">
+  <div class="panel">
+    <div class="panel-title"><span>🏠 ثبت مصرف آب خانوار</span><small>فرم آزمایشی</small></div>
+    <form id="usageForm">
+      <div class="form-grid">
+        <div class="field"><label>منطقه / شهر</label><input type="text" id="uArea" required placeholder="مثلاً تهران"></div>
+        <div class="field"><label>تعداد اعضای خانوار</label><input type="number" id="uMembers" min="1" required placeholder="مثلاً ۴"></div>
+        <div class="field"><label>مصرف ماهانه (لیتر)</label><input type="number" id="uLiters" min="1" required placeholder="مثلاً ۱۵۰۰۰"></div>
+        <div class="field"><label>نوع کاربری</label><select><option>مسکونی</option><option>تجاری</option><option>کشاورزی</option></select></div>
+      </div>
+      <button type="submit" class="btn" style="margin-top: 15px;">ثبت اطلاعات</button>
+    </form>
+    <table class="usage-table" id="usageTableContainer">
+      <thead><tr><th>منطقه</th><th>نفرات</th><th>مصرف کل</th><th>مصرف هر نفر</th><th>وضعیت</th></tr></thead>
+      <tbody id="usageTableBody"></tbody>
+    </table>
+    <button class="btn" id="downloadExcelBtn" style="margin-top: 15px; display: none; background: rgba(0, 255, 163, 0.2); color: #00ffa3; border: 1px solid #00ffa3;">📥 دانلود فایل Excel</button>
+  </div>
+</div>
+
+<!-- صفحه کشاورزی -->
+<div id="page-farm" class="tab-content">
+  <div class="panel">
+    <div class="panel-title"><span>🌱 کشاورزی هوشمند</span><small>پیشنهاد آبیاری</small></div>
+    <div class="form-grid" style="margin-top: 15px;">
+      <div class="field"><label>نوع محصول</label><select id="cropType"><option>گندم</option><option>پسته</option><option>سبزی و صیفی</option><option>برنج</option></select></div>
+      <div class="field"><label>وضعیت رطوبت خاک</label><select id="soilMoisture"><option>کم</option><option>متوسط</option><option>زیاد</option></select></div>
+    </div>
+    <button class="btn" style="margin-top: 15px;" id="farmAdviceBtn">دریافت پیشنهاد</button>
+    <div class="notice" id="farmResult" style="display: none; margin-top: 15px; padding: 12px; background: rgba(0,212,255,0.1); border-radius: 10px; font-size: 12px;"></div>
+  </div>
+</div>
+
+<!-- صفحه هشدارها -->
+<div id="page-alerts" class="tab-content">
+  <div class="panel">
+    <div class="panel-title"><span>🚨 هشدارهای بحرانی</span><small>وضعیت اضطراری</small></div>
+    <div class="alert" style="background: rgba(255,71,87,0.05); border-color: rgba(255,71,87,0.2); border-radius: 10px; margin-bottom: 10px;">
+      <div class="alert-icon" style="color: #ff4757;">⚠️</div>
+      <div class="alert-info"><strong>تنش آبی شدید — یزد</strong><p>شاخص منابع آب به ۲۲٪ رسیده است.</p></div>
+    </div>
+    <div class="alert">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-info"><strong>کاهش بارش — کرمان</strong><p>بارش‌ها ۴۰٪ کاهش یافته است.</p></div>
+    </div>
+  </div>
+</div>
+<!-- صفحه دستیار صوتی -->
+  <div id="page-voice" class="tab-content">
+    <div class="panel">
+      <div class="panel-title"><span>🎙️ دستیار صوتی</span><small>Chrome و Edge</small></div>
+      <div class="voice-panel">
+        <button class="mic-btn" id="micBtn">🎤</button>
+        <div class="voice-text" id="voiceText">دکمه میکروفون را بزن و بگو: <strong>«وضعیت آب چطور است؟»</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    AquaSmart · داده‌ها نمایشی هستند
+    <br>
+    
+  </div>
+</div> <!-- پایان کانتینر -->
+<span>👨‍💻 سازنده: فاطمه سادات میر احمدی</span>
+<!-- چت‌بات -->
+<div class="chat-container" style="position: fixed; bottom: 20px; left: 20px; width: 300px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 15px; z-index: 1000; backdrop-filter: blur(15px); overflow: hidden; display: flex; flex-direction: column;">
+  <div id="chatHeader" style="background: linear-gradient(135deg, var(--glow-cyan), var(--glow-green)); color: #000; padding: 10px; font-weight: bold; cursor: pointer; text-align: center;">🤖 AquaBot (دستیار هوشمند)</div>
+  <div id="chatBody" style="height: 250px; padding: 10px; overflow-y: auto; display: none; flex-direction: column; gap: 8px;"></div>
+  <div id="chatInputArea" style="display: none; padding: 8px; border-top: 1px solid var(--glass-border);">
+    <input type="text" id="chatInput" placeholder="سوال خود را بنویسید..." style="width: 100%; padding: 8px; border-radius: 20px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.2); color: var(--text-main); font-family: inherit;">
+  </div>
+</div>
+<!-- پنجره نمایش متن معرفی -->
+<div id="introModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; backdrop-filter: blur(5px); justify-content: center; align-items: center; padding: 20px;">
+  <div style="background: var(--bg-deep); border: 1px solid var(--glow-cyan); border-radius: 20px; padding: 25px; max-width: 600px; width: 100%; text-align: right; position: relative; box-shadow: 0 0 30px rgba(0,212,255,0.3);">
+    <button onclick="closeIntroModal()" style="position: absolute; top: 15px; left: 15px; background: transparent; border: 0; color: var(--glow-red); font-size: 20px; cursor: pointer;">✖</button>
+    <h3 style="color: var(--glow-cyan); margin-bottom: 15px;">📄 متن معرفی سامانه</h3>
+    <p style="font-size: 13px; line-height: 2; color: var(--text-main);">
+      سلام! به سامانه هوشمند مدیریت منابع آب، آکوا اسمارت خوش آمدید. این سامانه توسط فاطمه سادات میر احمدی طراحی و ساخته شده است. هدف ما از ساخت این داشبورد، کمک به مدیریت بهتر بحران آب در کشور است.<br><br>
+      این سامانه چه کارهایی انجام می‌دهد؟ اول، در داشبورد اصلی دما و رطوبت را زنده می‌بینید. دوم، وضعیت تنش آبی استان‌ها را مشاهده می‌کنید. سوم، می‌توانید مصرف خانوار خود را ثبت کرده و خروجی اکسل بگیرید. چهارم، در بخش کشاورزی بهترین پیشنهاد آبیاری را دریافت می‌کنید. و در نهایت، می‌توانید با دستیار صوتی یا چت‌بات هوشمند در ارتباط باشید.
+    </p>
+    <p style="font-size: 11px; color: var(--glow-green); text-align: center; margin-top: 20px;">🎙️ متن انگلیسی در حال خوانده شدن است...</p>
+  </div>
+</div>
+<script>
+  // ۱. ساعت و تغییر تم
+  setInterval(() => { document.getElementById("clock").textContent = new Date().toLocaleTimeString("fa-IR"); }, 1000);
+  const themeBtn = document.getElementById("themeBtn");
+  themeBtn.onclick = function() {
+    document.body.classList.toggle("light-mode");
+    themeBtn.innerHTML = document.body.classList.contains("light-mode") ? "☀️" : "🌙";
+  };
+
+  // ۲. انیمیشن شمارش اعداد
+function animateValue(id, start, end, duration, suffix) {
+  const obj = document.getElementById(id);
+  if (!obj) return;
+  if (typeof end !== 'number' || isNaN(end)) {
+    obj.textContent = end + suffix;
+    return;
+  }
+  let startTimestamp = null;
+  const step = (timestamp) => {
+    if (!startTimestamp) startTimestamp = timestamp;
+    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+    obj.textContent = Math.floor(progress * (end - start) + start) + suffix;
+    if (progress < 1) window.requestAnimationFrame(step);
+    else obj.textContent = end + suffix;
+  };
+  window.requestAnimationFrame(step);
+}  
+// ۳. دریافت دما و رطوبت
+async function getWeather() {
+  const t = document.getElementById("temp"), h = document.getElementById("humidity"), s = document.getElementById("status");
+  s.textContent = "در حال دریافت...";
+  try {
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.6892&longitude=51.3890&current=temperature_2m,relative_humidity_2m");
+    const d = await r.json();
+    animateValue("temp", 0, Math.round(d.current.temperature_2m), 1000, "°C");
+    animateValue("humidity", 0, Math.round(d.current.relative_humidity_2m), 1000, "٪");
+    s.textContent = "✅ متصل"; s.style.color = "#00ffa3";
+  } catch(e) { s.textContent = "❌ قطع"; s.style.color = "#ff4757"; t.textContent = "---"; h.textContent = "---"; }
+}
+getWeather(); setInterval(getWeather, 600000);
+
+// ۴. رسم نمودار
+function drawChart() {
+  const c = document.getElementById("chart"), ctx = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
+  c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr; ctx.scale(dpr, dpr);
+  const w = c.clientWidth, h = c.clientHeight, pad = 30, max = 200;
+  const labels = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "فردا"], a = [120, 135, 128, 145, 160, 155, null], p = [null, null, null, null, null, 155, 170];
+  ctx.strokeStyle = "rgba(255,255,255,0.06)";
+  for (let i=0; i<=4; i++) { const y=pad+(h-2*pad)*i/4; ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-10,y); ctx.stroke(); }
+  function line(data, color, dash) {
+    ctx.beginPath(); let started=false;
+    data.forEach((v,i) => { if(v===null)return; const x=pad+(w-pad-18)*i/(data.length-1), y=h-pad-(h-2*pad)*v/max; if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y); });
+    ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.setLineDash(dash?[6,5]:[]); ctx.stroke(); ctx.setLineDash([]);
+    data.forEach((v,i)=>{if(v===null)return;const x=pad+(w-pad-18)*i/(data.length-1),y=h-pad-(h-2*pad)*v/max;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();});
+  }
+  line(a,"#00d4ff",false); line(p,"#00ffa3",true);
+  ctx.font="10px Tahoma"; ctx.textAlign="center"; ctx.fillStyle="#7a9bb0";
+  labels.forEach((l,i)=>{ctx.fillText(l, pad+(w-pad-18)*i/(labels.length-1), h-8);});
+}
+drawChart(); window.addEventListener("resize", drawChart);
+// ۵. لیست استان‌ها
+const pData = [{n:"یزد",v:22,s:"high"},{n:"کرمان",v:28,s:"high"},{n:"سیستان",v:25,s:"high"},{n:"اصفهان",v:39,s:"mid"},{n:"فارس",v:46,s:"mid"},{n:"تهران",v:58,s:"mid"},{n:"گیلان",v:81,s:"low"}];
+const sTxt = {high:"تنش بالا",mid:"تنش متوسط",low:"وضعیت بهتر"}, rCls = {high:"risk-high",mid:"risk-mid",low:"risk-low"};
+let pHtml = "";
+pData.forEach(p => { pHtml += '<div class="province-item"><strong>'+p.n+'</strong><small>'+sTxt[p.s]+' · '+p.v+'٪</small><div class="province-bar"><i class="'+rCls[p.s]+'" style="width:'+p.v+'%"></i></div></div>'; });
+document.getElementById("provinceList").innerHTML = pHtml;
+
+// ۶. منوی ناوبری
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.getAttribute('data-target')).classList.add('active');
+  };
+});
+
+// ۷. فرم مصرف آب
+document.getElementById("usageForm").onsubmit = function(e) {
+  e.preventDefault();
+  const area = document.getElementById("uArea").value, members = parseInt(document.getElementById("uMembers").value), liters = parseInt(document.getElementById("uLiters").value);
+  const perPerson = Math.round(liters / members), status = perPerson > 4500 ? '<span class="status-badge bad">نیازمند بررسی</span>' : '<span class="status-badge good">مناسب</span>';
+  document.getElementById("usageTableContainer").style.display = "table";
+  document.getElementById("usageTableBody").innerHTML += '<tr><td>'+area+'</td><td>'+members+'</td><td>'+liters.toLocaleString('fa-IR')+'</td><td>'+perPerson.toLocaleString('fa-IR')+'</td><td>'+status+'</td></tr>';
+  document.getElementById("downloadExcelBtn").style.display = "block";
+  this.reset();
+};
+// ۸. خروجی اکسل
+document.getElementById("downloadExcelBtn").onclick = function() {
+  let csv = "منطقه,نفرات,مصرف کل,مصرف هر نفر\n";
+  document.querySelectorAll("#usageTableBody tr").forEach(row => {
+    let rowData = []; row.querySelectorAll("td").forEach(cell => rowData.push(cell.innerText.replace(/,/g,"")));
+    csv += rowData.join(",") + "\n";
+  });
+  const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' }));
+  link.download = "AquaSmart_Report.csv"; link.click();
+};
+
+// ۹. بخش کشاورزی
+document.getElementById("farmAdviceBtn").onclick = function() {
+  const crop = document.getElementById("cropType").value, soil = document.getElementById("soilMoisture").value;
+  let advice = soil === "کم" ? "آبیاری فوری توصیه می‌شود." : soil === "زیاد" ? "از آبیاری خودداری کنید." : "برنامه آبیاری معمول را ادامه دهید.";
+  const res = document.getElementById("farmResult"); res.style.display = "block"; res.innerHTML = "<strong>پیشنهاد برای " + crop + ":</strong> " + advice;
+};
+
+// ۱۰. دستیار صوتی
+const micBtn = document.getElementById("micBtn"), voiceText = document.getElementById("voiceText");
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) {
+  const rec = new SR(); rec.lang = "fa-IR";
+  micBtn.onclick = () => { rec.start(); micBtn.classList.add("listening"); voiceText.innerHTML = "🎧 در حال گوش دادن..."; };
+  rec.onresult = (e) => {
+    const said = e.results[0][0].transcript;
+    let rep = said.includes("دما") ? "دما " + document.getElementById("temp").textContent : said.includes("رطوبت") ? "رطوبت " + document.getElementById("humidity").textContent : "وضعیت آب نیازمند توجه است.";
+    voiceText.innerHTML = "شما گفتید: <strong>" + said + "</strong><br>🤖 " + rep;
+    const u = new SpeechSynthesisUtterance(rep); u.lang = "fa-IR"; speechSynthesis.speak(u);
+  };
+  rec.onend = () => micBtn.classList.remove("listening");
+}
+// ۱۱. چت‌بات
+  document.getElementById("chatHeader").onclick = function() {
+    const b = document.getElementById("chatBody"), i = document.getElementById("chatInputArea");
+    b.style.display = b.style.display === "flex" ? "none" : "flex";
+    i.style.display = i.style.display === "block" ? "none" : "block";
+  };
+
+  document.getElementById("chatInput").onkeypress = function(e) { if (e.key === "Enter") window.sendChat(); };
+
+  window.sendChat = function() {
+    const input = document.getElementById("chatInput"), body = document.getElementById("chatBody");
+    const text = input.value.trim(); if (!text) return;
+    body.innerHTML += '<div class="chat-msg user" style="align-self:flex-end;background:rgba(255,255,255,0.1);padding:8px;border-radius:10px;">' + text + '</div>';
+    input.value = "";
+    setTimeout(() => {
+      let rep = "متوجه نشدم."; const t = text.toLowerCase();
+      if (t.includes("سلام")) rep = "سلام! چطور می‌تونم کمک کنم؟";
+      if (t.includes("دما") || t.includes("هوا")) rep = "دما " + document.getElementById("temp").textContent + " است.";
+      if (t.includes("رطوبت")) rep = "رطوبت " + document.getElementById("humidity").textContent + " است.";
+      if (t.includes("سازنده") || t.includes("کی")) rep = "ساخته شده توسط فاطمه سادات میر احمدی.";
+      if (t.includes("صرفه") || t.includes("کم کنم")) rep = "دوش کوتاه بگیرید و شیرها را ببندید.";
+      body.innerHTML += '<div class="chat-msg bot" style="align-self:flex-start;background:rgba(0,212,255,0.1);padding:8px;border-radius:10px;">' + rep + '</div>';
+    }, 600);
+  };
+// ============================================
+// تابع معرفی صوتی سامانه
+// ============================================
+function speakIntro() {
+  // ۱. نمایش پنجره متن فارسی
+  const modal = document.getElementById("introModal");
+  modal.style.display = "flex";
+
+  // ۲. پخش صدای انگلیسی
+  window.speechSynthesis.cancel(); 
+  const introText = "Welcome to AquaSmart, the intelligent water resources management system. This dashboard is designed and developed by Fatemeh Sadat Mir Ahmadi to help manage the water crisis in Iran. In the dashboard, you can see live temperature and humidity. In the provinces section, you can view water tension levels. You can also calculate your household water consumption and download an Excel report. The smart agriculture section provides irrigation advice based on soil moisture. You can also interact with our voice assistant or the AquaBot chat system. Thank you for your attention.";
+  
+  const utterance = new SpeechSynthesisUtterance(introText);
+  utterance.lang = 'en-US';
+  utterance.rate = 0.95;
+  window.speechSynthesis.speak(utterance);
+}
+
+// تابع بستن پنجره
+function closeIntroModal() {
+  document.getElementById("introModal").style.display = "none";
+  window.speechSynthesis.cancel(); // قطع کردن صدا موقع بستن
+}
+
+</script>
+</body>
+</html>ُ
